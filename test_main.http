@@ -1,0 +1,29 @@
+# Test your FastAPI endpoints
+
+GET http://127.0.0.1:8000/
+Accept: application/json
+
+###
+
+GET http://127.0.0.1:8000/hello/User
+Accept: application/json
+
+###
+
+GET https://rndapi.inframappa.com/api/integrations/ai/layers
+Accept: application/json
+###
+
+
+POST https://rndapi.inframappa.com/api/integrations/ai/layers/data
+Content-Type: application/json
+
+{
+    "projectId": 700,
+    "layers":[
+        "v_ngas_asmb"
+    ]
+}
+
+###
+
