@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from typing import List
 from datetime import datetime
 
-from app.core.rag import get_rag_chain
+from app.core.rag import query_with_metadata
 from app.models.model import User, ChatSession, ChatMessage
 from app.schemas.chat import (
     ChatRequest,
@@ -28,11 +28,10 @@ async def chat(
     db: Session = Depends(get_db)
 ):
     """
-    Send a message to the RAG system and get an AI-generated response.
+    Send a message to the RAG system and get an AI-generated response based on layer data.
 
-    - **question**: Your question or message
+    - **question**: Your question about layers
     - **session_id**: (Optional) Continue an existing chat session
-    - **document_id**: (Optional) Limit search to a specific document
 
     Requires authentication. Creates or continues a chat session and stores the conversation history.
     """
@@ -54,34 +53,11 @@ async def chat(
         # Create new session
         session = ChatSession(
             user_id=current_user.id,
-            document_id=request.document_id,
             title=request.question[:100] if len(request.question) > 100 else request.question
         )
         db.add(session)
         db.commit()
         db.refresh(session)
-    
-    # Verify document access if specified
-    # if request.document_id:
-    #     document = db.query(Media).filter(
-    #         Media.id == request.document_id,
-    #         Media.user_id == current_user.id
-    #     ).first()
-    #
-    #     if not document:
-    #         raise HTTPException(
-    #             status_code=status.HTTP_404_NOT_FOUND,
-    #             detail="Document not found or access denied"
-    #         )
-    #
-    # # Save user message to database
-    # user_message = ChatMessage(
-    #     session_id=session.id,
-    #     role="user",
-    #     content=request.question
-    # )
-    # db.add(user_message)
-    # db.commit()
     
     try:
         # Get previous messages from this session for context
@@ -91,18 +67,30 @@ async def chat(
         
         # Format conversation history
         chat_history = []
-        for msg in previous_messages[:-1]:  # Exclude the user message we just added
+        for msg in previous_messages:
             chat_history.append({
                 "role": msg.role,
                 "content": msg.content
             })
         
-        # Get RAG chain and generate response
-        chain = get_rag_chain()
-        answer = chain.invoke({
-            "input": request.question,
-            "chat_history": chat_history
-        })
+        # Query RAG with layers and get metadata
+        result = query_with_metadata(
+            question=request.question,
+            chat_history=chat_history,
+            db=db,
+            k=3  # Number of layers to retrieve
+        )
+        
+        answer = result["answer"]
+        
+        # Save user message to database
+        user_message = ChatMessage(
+            session_id=session.id,
+            role="user",
+            content=request.question
+        )
+        db.add(user_message)
+        db.commit()
         
         # Save assistant response to database
         assistant_message = ChatMessage(
@@ -144,33 +132,17 @@ async def create_session(
     Create a new chat session.
     
     - **title**: (Optional) Custom title for the session
-    - **document_id**: (Optional) Link session to a specific document
     """
-    # Verify document exists if provided
-    # if session_data.document_id:
-    #     document = db.query(Media).filter(
-    #         Media.id == session_data.document_id,
-    #         Media.user_id == current_user.id
-    #     ).first()
-    #
-    #     if not document:
-    #         raise HTTPException(
-    #             status_code=status.HTTP_404_NOT_FOUND,
-    #             detail="Document not found"
-    #         )
-    #
-    #
-    # new_session = ChatSession(
-    #     user_id=current_user.id,
-    #     document_id=session_data.document_id,
-    #     title=session_data.title or "New Chat"
-    # )
-    #
-    # db.add(new_session)
-    # db.commit()
-    # db.refresh(new_session)
-    #
-    # return new_session
+    new_session = ChatSession(
+        user_id=current_user.id,
+        title=session_data.title or "New Chat"
+    )
+
+    db.add(new_session)
+    db.commit()
+    db.refresh(new_session)
+
+    return new_session
 
 
 @router.get("/sessions", response_model=ChatHistoryResponse)

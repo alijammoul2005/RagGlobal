@@ -9,9 +9,8 @@ from datetime import datetime
 # ============= Chat Request/Response =============
 
 class ChatRequest(BaseModel):
-    question: str = Field(..., description="User's question for the RAG system")
+    question: str = Field(..., description="User's question for the RAG system about layers")
     session_id: Optional[int] = Field(None, description="Existing chat session ID (creates new if not provided)")
-    document_id: Optional[int] = Field(None, description="Optional: Link to specific document")
 
 
 class ChatResponse(BaseModel):
@@ -28,14 +27,12 @@ class ChatResponse(BaseModel):
 
 class ChatSessionCreate(BaseModel):
     title: Optional[str] = Field(None, max_length=200, description="Optional session title")
-    document_id: Optional[int] = Field(None, description="Link session to a specific document")
 
 
 class ChatSessionResponse(BaseModel):
     id: int
     session_id: str
     user_id: int
-    document_id: Optional[int]
     title: str
     created_at: datetime
     updated_at: datetime
