@@ -49,7 +49,7 @@ class ChatSessionWithMessages(ChatSessionResponse):
 class ChatMessageResponse(BaseModel):
     id: int
     session_id: int
-    role: str  # 'user' or 'assistant'
+    role: str  
     content: str
     timestamp: datetime
     

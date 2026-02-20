@@ -207,8 +207,7 @@ def _retrieve_and_fetch_layers(input_data: Dict[str, Any]) -> Dict[str, Any]:
     """
     query = input_data["input"]
     db = input_data["db"]
-    k = input_data.get("k", 3)  # Number of layers to retrieve
-
+    k = input_data.get("k", 336)  
     # Get vector store and retriever
     vector_store = get_vector_store()
     retriever = vector_store.as_retriever(search_kwargs={"k": k})
@@ -282,7 +281,7 @@ def get_rag_chain(db: Session):
     Returns:
         Configured RAG chain
     """
-    llm = ChatOpenAI(model="gpt-4o", temperature=0)
+    llm = ChatOpenAI(model="gpt-4o", temperature=0.1)
 
     # Enhanced prompt for layer-based queries
     prompt = ChatPromptTemplate.from_messages([
@@ -325,8 +324,8 @@ Guidelines:
         "context": x["layer_info"]["context"],
         "input": x["input"],
         "chat_history": x["chat_history"],
-        "_layer_names": x["layer_info"]["layer_names"],  # Pass through for metadata
-        "_raw_data": x["layer_info"]["raw_data"]  # Pass through for metadata
+        "_layer_names": x["layer_info"]["layer_names"], 
+        "_raw_data": x["layer_info"]["raw_data"] 
     })
             | prompt
             | llm
@@ -336,7 +335,7 @@ Guidelines:
     return rag_chain
 
 
-# Wrapper function that returns both answer and metadata
+
 def query_with_metadata(
         question: str,
         chat_history: List[Dict[str, str]],

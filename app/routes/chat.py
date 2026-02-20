@@ -73,12 +73,12 @@ async def chat(
                 "content": msg.content
             })
         
-        # Query RAG with layers and get metadata
+       
         result = query_with_metadata(
             question=request.question,
             chat_history=chat_history,
             db=db,
-            k=3  # Number of layers to retrieve
+            k=336 
         )
         
         answer = result["answer"]
