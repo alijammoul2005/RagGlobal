@@ -7,25 +7,12 @@ from sqlalchemy.orm import sessionmaker
 from langchain_postgres import PGVector
 from langchain_openai import OpenAIEmbeddings
 
-# Database URL from environment
 DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://postgres:postgres@db:5432/rag_db")
-
-# ============= SQLAlchemy Setup =============
-
-# Create SQLAlchemy engine
 engine = create_engine(DATABASE_URL)
-
-# Create SessionLocal class for database sessions
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
 def get_db():
-    """
-    Dependency function to get database session.
-    
-    Yields:
-        Database session that automatically closes after use.
-    """
     db = SessionLocal()
     try:
         yield db
@@ -54,16 +41,11 @@ def get_vector_store():
 
 
 def init_db():
-    """
-    Initialize database tables.
-    Call this function to create all tables defined in models.
-    """
-    from app.models.model import Base
+    from api.models.model import Base
     Base.metadata.create_all(bind=engine)
 
 
 if __name__ == "__main__":
-    # Run this to create tables
     print("Initializing database...")
     init_db()
     print("Database tables created successfully!")

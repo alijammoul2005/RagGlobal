@@ -6,14 +6,14 @@ from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from datetime import timedelta
 
-from app.models.model import User
-from app.schemas.auth import (
+from api.models.model import User
+from api.schemas.auth import (
     UserCreate,
     UserResponse,
     Token,
     RefreshTokenRequest
 )
-from app.dependencies import (
+from api.dependencies import (
     get_db,
     get_password_hash,
     verify_password,
@@ -36,7 +36,6 @@ async def register(user_data: UserCreate, db: Session = Depends(get_db)):
     - **email**: Valid email address
     - **password**: Secure password (min 8 characters)
     """
-    # Check if username already exists
     existing_user = db.query(User).filter(User.username == user_data.username).first()
     if existing_user:
         raise HTTPException(
@@ -44,7 +43,7 @@ async def register(user_data: UserCreate, db: Session = Depends(get_db)):
             detail="Username already registered"
         )
     
-    # Check if email already exists
+
     existing_email = db.query(User).filter(User.email == user_data.email).first()
     if existing_email:
         raise HTTPException(

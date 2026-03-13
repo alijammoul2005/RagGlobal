@@ -5,7 +5,7 @@ from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 
 from alembic import context
-from app.models.model import Base  
+from api.models.model import Base  
 
 config = context.config
 

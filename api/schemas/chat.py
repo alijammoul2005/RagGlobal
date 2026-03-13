@@ -11,6 +11,7 @@ from datetime import datetime
 class ChatRequest(BaseModel):
     question: str = Field(..., description="User's question for the RAG system about layers")
     session_id: Optional[int] = Field(None, description="Existing chat session ID (creates new if not provided)")
+    project_id: int = Field(..., description="Project ID for filtering GIS layers (required - must be a valid project ID from the API)")
 
 
 class ChatResponse(BaseModel):
